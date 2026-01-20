@@ -1,0 +1,15 @@
+{
+  "name": "sas-auto-app",
+  "version": "1.0.0",
+  "description": "Système de gestion de pièces auto pour SAS AUTO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "exceljs": "^4.3.0",
+    "cors": "^2.8.5"
+  }
+}

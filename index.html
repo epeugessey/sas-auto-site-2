@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAS AUTO - Pièces Détachées</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-900">
+
+    <nav class="bg-blue-900 text-white p-5 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-3xl font-extrabold tracking-tight">SAS <span class="text-yellow-400">AUTO</span></h1>
+            <p class="hidden md:block italic text-sm text-blue-200">Votre partenaire pièces détachées</p>
+        </div>
+    </nav>
+
+    <div class="container mx-auto py-10 px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+            <div class="bg-white p-8 rounded-xl shadow-lg border-t-4 border-blue-600">
+                <h2 class="text-2xl font-bold mb-6 flex items-center">
+                    <span class="mr-3">🛒</span> Passer une Commande
+                </h2>
+                
+                <div class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Votre Nom Complet</label>
+                        <input id="client_nom" type="text" placeholder="Ex: Marc Durant" 
+                               class="w-full border-2 border-gray-200 p-3 rounded-lg focus:border-blue-500 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-1">Numéro (ID) de la pièce</label>
+                        <input id="client_piece_id" type="number" placeholder="Ex: 1" 
+                               class="w-full border-2 border-gray-200 p-3 rounded-lg focus:border-blue-500 outline-none transition">
+                    </div>
+                    <button onclick="passerCommande()" 
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition transform active:scale-95">
+                        Confirmer la Commande
+                    </button>
+                    <p id="msg_client" class="text-center font-medium mt-4"></p>
+                </div>
+            </div>
+
+            <div class="bg-gray-50 p-8 rounded-xl shadow-inner border-2 border-dashed border-gray-300">
+                <h2 class="text-2xl font-bold mb-6 flex items-center text-gray-700">
+                    <span class="mr-3">⚙️</span> Espace Administration
+                </h2>
+                
+                <div class="space-y-4 bg-white p-6 rounded-lg shadow-sm mb-6">
+                    <h3 class="font-bold text-red-600 mb-2 underline">Ajouter une nouvelle pièce :</h3>
+                    <input id="admin_nom" type="text" placeholder="Nom de la pièce (ex: Embrayage)" class="w-full border p-2 rounded">
+                    <input id="admin_marque" type="text" placeholder="Marque (ex: Valeo)" class="w-full border p-2 rounded">
+                    <input id="admin_prix" type="number" placeholder="Prix en €" class="w-full border p-2 rounded">
+                    <button onclick="ajouterPiece()" 
+                            class="w-full bg-gray-800 hover:bg-black text-white py-2 rounded font-semibold transition">
+                        Enregistrer la pièce
+                    </button>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-sm text-gray-500 mb-3">Télécharger la liste des ventes effectuées :</p>
+                    <a href="http://localhost:3000/admin/export-excel" 
+                       class="inline-block bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-full font-bold shadow-lg transition">
+                        📊 Exporter les commandes (Excel)
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Si vous mettez le site en ligne, remplacez "localhost:3000" par votre adresse Render
+        const API_BASE = "http://localhost:3000";
+
+        // Fonction pour envoyer une commande
+        async function passerCommande() {
+            const nom = document.getElementById('client_nom').value;
+            const idPiece = document.getElementById('client_piece_id').value;
+            const status = document.getElementById('msg_client');
+
+            if(!nom || !idPiece) return alert("Veuillez remplir tous les champs !");
+
+            try {
+                const reponse = await fetch(`${API_BASE}/commander`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ client: nom, piece_id: idPiece })
+                });
+                const data = await reponse.json();
+                status.innerText = "✅ " + data.message;
+                status.className = "text-center font-medium mt-4 text-green-600";
+            } catch (err) {
+                status.innerText = "❌ Erreur de connexion au serveur.";
+                status.className = "text-center font-medium mt-4 text-red-600";
+            }
+        }
+
+        // Fonction pour ajouter une pièce
+        async function ajouterPiece() {
+            const nom = document.getElementById('admin_nom').value;
+            const marque = document.getElementById('admin_marque').value;
+            const prix = document.getElementById('admin_prix').value;
+
+            try {
+                const reponse = await fetch(`${API_BASE}/admin/ajouter`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nom, marque, prix })
+                });
+                const data = await reponse.json();
+                alert("La pièce a été ajoutée avec l'ID : " + data.id);
+                // On vide les champs
+                document.getElementById('admin_nom').value = "";
+                document.getElementById('admin_marque').value = "";
+                document.getElementById('admin_prix').value = "";
+            } catch (err) {
+                alert("Erreur lors de l'ajout.");
+            }
+        }
+    </script>
+
+</body>
+</html>
